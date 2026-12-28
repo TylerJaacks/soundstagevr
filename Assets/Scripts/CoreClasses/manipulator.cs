@@ -16,7 +16,6 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using Valve.VR;
 
 public class manipulator : MonoBehaviour {
   int controllerIndex = -1;
@@ -173,8 +172,9 @@ public class manipulator : MonoBehaviour {
   }
 
   public void hapticPulse(ushort hapticPower = 750) {
-    if (masterControl.instance.currentPlatform == masterControl.platform.Vive) SteamVR_Controller.Input(controllerIndex).TriggerHapticPulse(hapticPower);
-    else if (masterControl.instance.currentPlatform == masterControl.platform.Oculus) bigHaptic(hapticPower, .05f);
+    if (masterControl.instance.currentPlatform == masterControl.platform.NoVR) return;
+    // hapticPower was an OpenVR pulse length in microseconds (max 3999); map it to an amplitude.
+    xrInput.Hand(controllerIndex).Haptic(Mathf.Lerp(.15f, 1f, hapticPower / 3999f), .02f);
   }
 
   Coroutine _hapticCoroutine;
@@ -331,7 +331,7 @@ public class manipulator : MonoBehaviour {
 
   void updateProngs() {
     float val = 0;
-    if (masterControl.instance.currentPlatform == masterControl.platform.Vive) val = SteamVR_Controller.Input(controllerIndex).GetAxis(EVRButtonId.k_EButton_Axis1).x;
+    if (masterControl.instance.currentPlatform == masterControl.platform.Vive) val = xrInput.Hand(controllerIndex).trigger;
 
     if (!usingOculus) {
       triggerTrans.localRotation = Quaternion.Euler(Mathf.Lerp(0, 45, val), 180, 0);
@@ -376,52 +376,14 @@ public class manipulator : MonoBehaviour {
     }
   }
 
-  bool touchpadActive = false;
-  public void viveTouchpadUpdate() {
-    bool tOn = SteamVR_Controller.Input(controllerIndex).GetTouchDown(SteamVR_Controller.ButtonMask.Touchpad);
-    bool tOff = SteamVR_Controller.Input(controllerIndex).GetTouchUp(SteamVR_Controller.ButtonMask.Touchpad);
-
-    bool pOn = SteamVR_Controller.Input(controllerIndex).GetPressDown(SteamVR_Controller.ButtonMask.Touchpad);
-    bool pOff = SteamVR_Controller.Input(controllerIndex).GetPressUp(SteamVR_Controller.ButtonMask.Touchpad);
-
-    bool activeManipObj = (grabbing && selectedObject != null);
-
-    if (tOn) {
-      touchpadActive = true;
-      if (controllerVisible) _touchpad.setTouch(true);
-      if (activeManipObj) selectedObject.setTouch(true);
-    }
-    if (tOff) {
-      touchpadActive = false;
-      if (controllerVisible) _touchpad.setTouch(false);
-      if (activeManipObj) selectedObject.setTouch(false);
-    }
-
-    if (!touchpadActive) return;
-
-    Vector2 pos = SteamVR_Controller.Input(controllerIndex).GetAxis();
-    if (controllerVisible) _touchpad.updateTouchPos(pos);
-    if (activeManipObj) selectedObject.updateTouchPos(pos);
-
-    if (pOn) {
-
-      if (controllerVisible) _touchpad.setPress(true);
-      if (activeManipObj) selectedObject.setPress(true);
-    }
-
-    if (pOff) {
-      if (controllerVisible) _touchpad.setPress(false);
-      if (activeManipObj) selectedObject.setPress(false);
-    }
-  }
-
   void secondaryOculusButtonUpdate() {
     bool secondaryDown = false;
     bool secondaryUp = false;
 
     if (masterControl.instance.currentPlatform == masterControl.platform.Vive) {
-      secondaryDown = SteamVR_Controller.Input(controllerIndex).GetPressDown(SteamVR_Controller.ButtonMask.ApplicationMenu);
-      secondaryUp = SteamVR_Controller.Input(controllerIndex).GetPressUp(SteamVR_Controller.ButtonMask.ApplicationMenu);
+      xrHand hand = xrInput.Hand(controllerIndex);
+      secondaryDown = hand.secondaryDown;
+      secondaryUp = hand.secondaryUp;
     }
 
     if (controllerVisible) {
@@ -450,18 +412,14 @@ public class manipulator : MonoBehaviour {
     bool triggerButtonDown, triggerButtonUp, menuButtonDown;
 
     if (masterControl.instance.currentPlatform == masterControl.platform.Vive) {
-      triggerButtonDown = SteamVR_Controller.Input(controllerIndex).GetPressDown(SteamVR_Controller.ButtonMask.Trigger);
-      triggerButtonUp = SteamVR_Controller.Input(controllerIndex).GetPressUp(SteamVR_Controller.ButtonMask.Trigger);
+      xrHand hand = xrInput.Hand(controllerIndex);
+      triggerButtonDown = hand.triggerDown;
+      triggerButtonUp = hand.triggerUp;
 
-      if (!usingOculus) {
-        viveTouchpadUpdate();
-        menuButtonDown = SteamVR_Controller.Input(controllerIndex).GetPressDown(SteamVR_Controller.ButtonMask.ApplicationMenu);
-      } else {
-        Vector2 pos = SteamVR_Controller.Input(controllerIndex).GetAxis();
-        if (grabbing && selectedObject != null) selectedObject.updateTouchPos(pos);
-        secondaryOculusButtonUpdate();
-        menuButtonDown = SteamVR_Controller.Input(controllerIndex).GetPressDown(EVRButtonId.k_EButton_A);
-      }
+      // Thumbstick controllers (Steam Frame, Touch): the stick stands in for the Vive touchpad.
+      if (grabbing && selectedObject != null) selectedObject.updateTouchPos(hand.stick);
+      secondaryOculusButtonUpdate();
+      menuButtonDown = hand.primaryDown;
     } else {
       triggerButtonDown = triggerButtonUp = menuButtonDown = false;
     }

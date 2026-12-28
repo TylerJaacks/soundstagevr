@@ -60,7 +60,7 @@ public class deviceInterface : componentInterface {
     data.position = transform.position;
     data.rotation = transform.rotation;
     data.scale = transform.localScale;
-    data.ID = transform.GetInstanceID();
+    data.ID = transform.GetUID();
   }
 
   public virtual void Load(InstrumentData data) {

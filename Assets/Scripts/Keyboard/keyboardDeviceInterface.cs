@@ -199,9 +199,9 @@ public class keyboardDeviceInterface : deviceInterface {
       data.ADSRdata[i] = _adsrInterface.xyHandles[i].percent;
     }
 
-    data.jackOutID = output.transform.GetInstanceID();
-    data.freqOutID = freqoutput.transform.GetInstanceID();
-    data.ampOutID = ampoutput.transform.GetInstanceID();
+    data.jackOutID = output.transform.GetUID();
+    data.freqOutID = freqoutput.transform.GetUID();
+    data.ampOutID = ampoutput.transform.GetUID();
 
     data.midiInConnection = _midiIn.connectedDevice;
     data.midiOutConnection = _midiOut.connectedDevice;

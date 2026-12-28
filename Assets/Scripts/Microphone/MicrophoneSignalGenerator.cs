@@ -62,7 +62,7 @@ public class MicrophoneSignalGenerator : signalGenerator {
     source.Stop();
     Microphone.End(Microphone.devices[curMicID]);
     curMicID = num;
-    micClip = new AudioClip();
+    micClip = null;
 
     micClip = Microphone.Start(Microphone.devices[num], true, 1, 44100);
 
@@ -70,7 +70,13 @@ public class MicrophoneSignalGenerator : signalGenerator {
     if (micClip != null) {
       source.clip = micClip;
       source.loop = true;
-      while (!(Microphone.GetPosition(null) > 0)) { }
+      // Wait for the device to start without blocking the frame. If it never starts (for
+      // example the Android microphone permission was denied) give up instead of hanging.
+      float waited = 0;
+      while (!(Microphone.GetPosition(null) > 0) && waited < 3f) {
+        waited += Time.unscaledDeltaTime;
+        yield return null;
+      }
       source.Play();
     }
 

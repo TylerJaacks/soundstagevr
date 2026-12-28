@@ -15,6 +15,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Video;
 
 public class VideoPlayerDeviceInterface : componentInterface {
 
@@ -22,7 +23,7 @@ public class VideoPlayerDeviceInterface : componentInterface {
   public Renderer videoSurface;
   public GameObject vidQuad;
   AudioSource source;
-  MovieTexture movieTexture;
+  VideoPlayer player;
   VideoPlayerUI vidUI;
 
   bool loading = false;
@@ -45,17 +46,9 @@ public class VideoPlayerDeviceInterface : componentInterface {
     vidUI.controlRends[0].material.SetFloat("_EmissionGain", 0f);
   }
 
-  void Update() {
-    if (loaded && playing) {
-      if (!movieTexture.isPlaying) {
-        endPlayback();
-      }
-    }
-  }
-
   void endPlayback() {
     playing = false;
-    movieTexture.Stop();
+    if (player != null) player.Stop();
     vidQuad.SetActive(false);
     vidUI.Reset();
     masterControl.instance.toggleInstrumentVolume(true);
@@ -67,21 +60,23 @@ public class VideoPlayerDeviceInterface : componentInterface {
     if (playing) {
       if (loaded) {
         vidQuad.SetActive(true);
-        movieTexture.Play();
-        source.Play();
+        player.Play();
         masterControl.instance.toggleInstrumentVolume(false);
       } else if (!loading) StartCoroutine(movieRoutine());
     } else if (loaded) {
-      movieTexture.Pause();
+      player.Pause();
       masterControl.instance.toggleInstrumentVolume(true);
     }
   }
 
   void OnDisable() {
-    if (movieTexture != null) {
+    if (player != null) {
       endPlayback();
+      player.loopPointReached -= onVideoEnd;
+      player.errorReceived -= onVideoError;
+      Destroy(player);
+      player = null;
       videoSurface.material.mainTexture = null;
-      movieTexture = null;
     }
     loading = false;
     loaded = false;
@@ -89,26 +84,67 @@ public class VideoPlayerDeviceInterface : componentInterface {
     masterControl.instance.toggleInstrumentVolume(true);
   }
 
+  void onVideoEnd(VideoPlayer p) {
+    if (loaded && playing) endPlayback();
+  }
+
+  bool failed = false;
+  void onVideoError(VideoPlayer p, string message) {
+    Debug.Log("Video error (" + vidFilename + "): " + message);
+    failed = true;
+  }
+
+  // The original clips were Theora (.ogv) played through MovieTexture, which no longer
+  // exists. They are shipped as H.264 .mp4 instead; old references are redirected here.
+  string videoUrl() {
+    string file = System.IO.Path.ChangeExtension(vidFilename, ".mp4");
+    string path = Application.streamingAssetsPath + "/" + file;
+    // On Android streamingAssetsPath is already a jar:file:// URL into the APK.
+    if (path.Contains("://")) return path;
+    return new System.Uri(path).AbsoluteUri;
+  }
+
   IEnumerator movieRoutine() {
     loading = true;
-    WWW www = new WWW("file:///" + Application.streamingAssetsPath + System.IO.Path.DirectorySeparatorChar + vidFilename);
-    movieTexture = www.movie;
-    while (!movieTexture.isReadyToPlay) {
+    failed = false;
+
+    player = gameObject.AddComponent<VideoPlayer>();
+    player.playOnAwake = false;
+    player.isLooping = false;
+    player.waitForFirstFrame = true;
+    player.skipOnDrop = true;
+    player.source = VideoSource.Url;
+    player.url = videoUrl();
+    player.renderMode = VideoRenderMode.MaterialOverride;
+    player.targetMaterialRenderer = videoSurface;
+    player.targetMaterialProperty = "_MainTex";
+    player.audioOutputMode = VideoAudioOutputMode.AudioSource;
+    player.controlledAudioTrackCount = 1;
+    player.EnableAudioTrack(0, true);
+    player.SetTargetAudioSource(0, source);
+    player.loopPointReached += onVideoEnd;
+    player.errorReceived += onVideoError;
+
+    player.Prepare();
+    while (!player.isPrepared && !failed) {
       yield return null;
     }
 
-    videoSurface.material.mainTexture = movieTexture;
-    source.clip = movieTexture.audioClip;
+    loading = false;
+    if (failed) {
+      Destroy(player);
+      player = null;
+      endPlayback();
+      yield break;
+    }
+
+    loaded = true;
     if (playing) {
       vidQuad.SetActive(true);
-
-      movieTexture.Play();
-      source.Play();
+      player.Play();
       masterControl.instance.toggleInstrumentVolume(false);
     } else {
       vidQuad.SetActive(false);
     }
-    loading = false;
-    loaded = true;
   }
 }

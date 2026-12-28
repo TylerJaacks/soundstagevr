@@ -48,9 +48,9 @@ public class filterDeviceInterface : deviceInterface {
     data.deviceType = menuItem.deviceType.Filter;
     GetTransformData(data);
 
-    data.jackInID = input.transform.GetInstanceID();
-    data.jackOutID = output.transform.GetInstanceID();
-    data.jackControlInID = controlInput.transform.GetInstanceID();
+    data.jackInID = input.transform.GetUID();
+    data.jackOutID = output.transform.GetUID();
+    data.jackControlInID = controlInput.transform.GetUID();
 
     data.LP = quads[0].toggled;
     data.BP = quads[1].toggled;

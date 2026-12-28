@@ -370,7 +370,7 @@ public class xylorollDeviceInterface : deviceInterface {
     data.oscBfreq = _oscInterface.freqPercent[1];
     data.oscBwave = _oscInterface.wavePercent[1];
 
-    data.jackOutID = output.transform.GetInstanceID();
+    data.jackOutID = output.transform.GetUID();
 
     data.midiInConnection = _midiIn.connectedDevice;
     data.midiOutConnection = _midiOut.connectedDevice;

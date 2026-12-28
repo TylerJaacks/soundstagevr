@@ -43,9 +43,9 @@ public class ValveDeviceInterface : deviceInterface {
     data.dialState = ampDial.percent;
     data.switchState = activeSwitch.switchVal;
 
-    data.jackInID = input.transform.GetInstanceID();
-    data.jackOutID = output.transform.GetInstanceID();
-    data.jackControlID = controlInput.transform.GetInstanceID();
+    data.jackInID = input.transform.GetUID();
+    data.jackOutID = output.transform.GetUID();
+    data.jackControlID = controlInput.transform.GetUID();
 
     return data;
   }

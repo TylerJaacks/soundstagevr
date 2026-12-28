@@ -69,10 +69,8 @@ public class panosphereDeviceInterface : deviceInterface {
   }
 
   IEnumerator loadImageRoutine(string path) {
-    path = "file:///" + path;
-    WWW www = new WWW(path);
-    yield return www;
-    www.LoadImageIntoTexture(tex);
+    yield return null;
+    tex.LoadImage(File.ReadAllBytes(path));
     flat.material.mainTexture = tex;
   }
 

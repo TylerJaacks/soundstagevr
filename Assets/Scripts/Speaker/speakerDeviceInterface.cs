@@ -62,7 +62,7 @@ public class speakerDeviceInterface : deviceInterface {
     SpeakerData data = new SpeakerData();
     data.deviceType = menuItem.deviceType.Speaker;
     GetTransformData(data);
-    data.jackInID = input.transform.GetInstanceID();
+    data.jackInID = input.transform.GetUID();
     return data;
   }
 

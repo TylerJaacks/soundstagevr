@@ -54,8 +54,8 @@ public class drumDeviceInterface : deviceInterface {
     DrumData data = new DrumData();
     data.deviceType = menuItem.deviceType.Drum;
     GetTransformData(data);
-    data.jackOutSampID = sampOut.transform.GetInstanceID();
-    data.jackOutSigID = sigOut.transform.GetInstanceID();
+    data.jackOutSampID = sampOut.transform.GetUID();
+    data.jackOutSigID = sigOut.transform.GetUID();
     samp.getTapeInfo(out data.tapeLabel, out data.tapeFile);
     return data;
   }

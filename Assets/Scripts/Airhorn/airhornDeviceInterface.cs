@@ -58,7 +58,7 @@ public class airhornDeviceInterface : deviceInterface {
     AirhornData data = new AirhornData();
     data.deviceType = menuItem.deviceType.Airhorn;
     GetTransformData(data);
-    data.jackOutID = jackOut.transform.GetInstanceID();
+    data.jackOutID = jackOut.transform.GetUID();
 
     data.samples = new string[4][];
     for (int i = 0; i < 4; i++) {

@@ -58,7 +58,7 @@ public class microphoneDeviceInterface : deviceInterface {
     MicrophoneData data = new MicrophoneData();
     data.deviceType = menuItem.deviceType.Microphone;
     GetTransformData(data);
-    data.jackOutID = output.transform.GetInstanceID();
+    data.jackOutID = output.transform.GetUID();
     data.amp = amp;
     return data;
   }

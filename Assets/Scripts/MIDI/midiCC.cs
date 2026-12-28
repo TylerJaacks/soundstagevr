@@ -42,7 +42,7 @@ public class midiCC : signalGenerator {
   }
 
   public int GetJackID() {
-    return jackOut.transform.GetInstanceID();
+    return jackOut.transform.GetUID();
   }
 
   void Start() {

@@ -35,7 +35,7 @@ public class touchpadDeviceInterface : deviceInterface {
     data.deviceType = menuItem.deviceType.TouchPad;
     GetTransformData(data);
 
-    data.jackOutID = output.transform.GetInstanceID();
+    data.jackOutID = output.transform.GetUID();
     return data;
   }
 

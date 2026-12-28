@@ -1,104 +1,45 @@
-﻿//======= Copyright (c) Valve Corporation, All rights reserved. ===============
-//
-// Purpose: For controlling in-game objects with tracked devices.
-//
-//=============================================================================
-
+// OpenXR replacement for the SteamVR plugin component of the same name.
+// The original script GUID is kept so existing scenes and prefabs keep working.
+using System.Collections.Generic;
 using UnityEngine;
-using Valve.VR;
+using UnityEngine.XR;
 
-public class SteamVR_TrackedObject : MonoBehaviour
-{
-	public enum EIndex
-	{
-		None = -1,
-		Hmd = (int)OpenVR.k_unTrackedDeviceIndex_Hmd,
-		Device1,
-		Device2,
-		Device3,
-		Device4,
-		Device5,
-		Device6,
-		Device7,
-		Device8,
-		Device9,
-		Device10,
-		Device11,
-		Device12,
-		Device13,
-		Device14,
-		Device15
-	}
+public class SteamVR_TrackedObject : MonoBehaviour {
+  public enum EIndex { None = -1, Hmd = 0, LeftHand = 1, RightHand = 2 }
 
-	public EIndex index;
+  public EIndex index = EIndex.Hmd;
+  public Transform origin;
+  public bool isValid = false;
 
-	[Tooltip("If not set, relative to parent")]
-	public Transform origin;
+  public void SetDeviceIndex(int i) {
+    if (System.Enum.IsDefined(typeof(EIndex), i)) index = (EIndex)i;
+  }
 
-    public bool isValid { get; private set; }
+  void OnEnable() {
+    Application.onBeforeRender += UpdatePose;
+  }
 
-	private void OnNewPoses(TrackedDevicePose_t[] poses)
-	{
-		if (index == EIndex.None)
-			return;
+  void OnDisable() {
+    Application.onBeforeRender -= UpdatePose;
+    isValid = false;
+  }
 
-		var i = (int)index;
+  void Update() {
+    UpdatePose();
+  }
 
-        isValid = false;
-		if (poses.Length <= i)
-			return;
+  void UpdatePose() {
+    Vector3 pos;
+    Quaternion rot;
+    isValid = xrInput.TryGetPose(index, out pos, out rot);
+    if (!isValid) return;
 
-		if (!poses[i].bDeviceIsConnected)
-			return;
-
-		if (!poses[i].bPoseIsValid)
-			return;
-
-        isValid = true;
-
-		var pose = new SteamVR_Utils.RigidTransform(poses[i].mDeviceToAbsoluteTracking);
-
-		if (origin != null)
-		{
-			transform.position = origin.transform.TransformPoint(pose.pos);
-			transform.rotation = origin.rotation * pose.rot;
-		}
-		else
-		{
-			transform.localPosition = pose.pos;
-			transform.localRotation = pose.rot;
-		}
-	}
-
-	SteamVR_Events.Action newPosesAction;
-
-	SteamVR_TrackedObject()
-	{
-		newPosesAction = SteamVR_Events.NewPosesAction(OnNewPoses);
-	}
-
-	void OnEnable()
-	{
-		var render = SteamVR_Render.instance;
-		if (render == null)
-		{
-			enabled = false;
-			return;
-		}
-
-		newPosesAction.enabled = true;
-	}
-
-	void OnDisable()
-	{
-		newPosesAction.enabled = false;
-		isValid = false;
-	}
-
-	public void SetDeviceIndex(int index)
-	{
-		if (System.Enum.IsDefined(typeof(EIndex), index))
-			this.index = (EIndex)index;
-	}
+    if (origin != null) {
+      transform.position = origin.TransformPoint(pos);
+      transform.rotation = origin.rotation * rot;
+    } else {
+      transform.localPosition = pos;
+      transform.localRotation = rot;
+    }
+  }
 }
-

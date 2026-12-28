@@ -436,14 +436,14 @@ public class sequencerDeviceInterface : deviceInterface {
     data.speedMult = beatSlider.switchVal;
 
     data.onSwitch = playButton.isHit;
-    data.jackInID = controlInput.transform.GetInstanceID();
+    data.jackInID = controlInput.transform.GetUID();
 
     data.dimensions = dimensions;
     data.cubeStates = cubeStates;
 
     data.jackOutIDs = new int[jackList.Count];
     for (int i = 0; i < jackList.Count; i++) {
-      data.jackOutIDs[i] = jackList[i].GetChild(0).GetInstanceID();
+      data.jackOutIDs[i] = jackList[i].GetChild(0).GetUID();
     }
 
     for (int i = 0; i < dimensions[1]; i++) {
@@ -456,7 +456,7 @@ public class sequencerDeviceInterface : deviceInterface {
 
     data.sampleJackOutIDs = new int[samplerList.Count];
     for (int i = 0; i < samplerList.Count; i++) {
-      data.sampleJackOutIDs[i] = samplerList[i].gameObject.GetComponent<miniSamplerComponentInterface>().jackout.transform.GetInstanceID();
+      data.sampleJackOutIDs[i] = samplerList[i].gameObject.GetComponent<miniSamplerComponentInterface>().jackout.transform.GetUID();
     }
 
     return data;

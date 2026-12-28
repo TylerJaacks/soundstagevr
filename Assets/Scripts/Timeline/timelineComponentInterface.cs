@@ -488,8 +488,8 @@ public class timelineComponentInterface : componentInterface {
 
     data.playing = playing;
     data.recording = recording;
-    data.playTrigID = playInput.transform.GetInstanceID();
-    data.recTrigID = recInput.transform.GetInstanceID();
+    data.playTrigID = playInput.transform.GetUID();
+    data.recTrigID = recInput.transform.GetUID();
 
     data.loop = loopSwitch.switchVal;
     data.snap = snapping;

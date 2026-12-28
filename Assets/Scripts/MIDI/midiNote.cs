@@ -43,7 +43,7 @@ public class midiNote : signalGenerator {
   }
 
   public int GetJackID() {
-    return jackOut.transform.GetInstanceID();
+    return jackOut.transform.GetUID();
   }
 
   void Start() {

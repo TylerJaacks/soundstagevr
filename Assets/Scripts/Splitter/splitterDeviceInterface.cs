@@ -121,15 +121,15 @@ public class splitterDeviceInterface : deviceInterface {
     GetTransformData(data);
 
     data.flowDir = flow;
-    data.jackInID = input.transform.GetInstanceID();
+    data.jackInID = input.transform.GetUID();
 
     data.jackCount = count + 1;
     data.jackOutID = new int[data.jackCount];
 
-    data.jackOutID[0] = output.transform.GetInstanceID();
+    data.jackOutID[0] = output.transform.GetUID();
 
     for (int i = 1; i < data.jackCount; i++) {
-      data.jackOutID[i] = signal.nodes[i - 1].jack.transform.GetInstanceID();
+      data.jackOutID[i] = signal.nodes[i - 1].jack.transform.GetUID();
     }
 
     return data;

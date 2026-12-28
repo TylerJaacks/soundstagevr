@@ -140,7 +140,7 @@ public class cameraDeviceInterface : deviceInterface {
     data.deviceType = menuItem.deviceType.Camera;
     GetTransformData(data);
 
-    data.inputID = input.transform.GetInstanceID();
+    data.inputID = input.transform.GetUID();
 
     data.screenPosition = screenTrans.localPosition;
     data.screenRotation = screenTrans.localRotation;

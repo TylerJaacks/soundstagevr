@@ -153,10 +153,10 @@ public class looperDeviceInterface : deviceInterface {
     data.deviceType = menuItem.deviceType.Looper;
     GetTransformData(data);
 
-    data.jackInID = input.transform.GetInstanceID();
-    data.jackOutID = output.transform.GetInstanceID();
-    data.recordTriggerID = recordTrigger.transform.GetInstanceID();
-    data.playTriggerID = playTrigger.transform.GetInstanceID();
+    data.jackInID = input.transform.GetUID();
+    data.jackOutID = output.transform.GetUID();
+    data.recordTriggerID = recordTrigger.transform.GetUID();
+    data.playTriggerID = playTrigger.transform.GetUID();
     data.dur = durSlider.switchVal;
     return data;
   }

@@ -83,10 +83,10 @@ public class samplerDeviceInterface : deviceInterface {
     data.file = GetComponent<samplerLoad>().CurFile;
     data.label = GetComponent<samplerLoad>().CurTapeLabel;
 
-    data.jackInAmpID = volumeInput.transform.GetInstanceID();
-    data.jackInSpeedID = speedInput.transform.GetInstanceID();
-    data.jackInSeqID = controlInput.transform.GetInstanceID();
-    data.jackOutID = output.transform.GetInstanceID();
+    data.jackInAmpID = volumeInput.transform.GetUID();
+    data.jackInSpeedID = speedInput.transform.GetUID();
+    data.jackInSeqID = controlInput.transform.GetUID();
+    data.jackOutID = output.transform.GetUID();
     data.dirSwitch = dirSwitch.switchVal;
     data.loopSwitch = loopSwitch.switchVal;
     data.headPos = headSlider.percent;

@@ -70,7 +70,7 @@ public class ControlCubeDeviceInterface : deviceInterface {
     GetTransformData(data);
 
     data.jackOutID = new int[4];
-    for (int i = 0; i < 4; i++) data.jackOutID[i] = outputs[i].transform.GetInstanceID();
+    for (int i = 0; i < 4; i++) data.jackOutID[i] = outputs[i].transform.GetUID();
 
     data.dimensionValues = new float[3];
     for (int i = 0; i < 3; i++) data.dimensionValues[i] = percent[i];

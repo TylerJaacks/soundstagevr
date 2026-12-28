@@ -56,7 +56,7 @@ public class maracaDeviceInterface : deviceInterface {
     MaracaData data = new MaracaData();
     data.deviceType = menuItem.deviceType.Maracas;
     GetTransformData(data);
-    data.jackOutID = jackOut.transform.GetInstanceID();
+    data.jackOutID = jackOut.transform.GetUID();
     return data;
   }
 

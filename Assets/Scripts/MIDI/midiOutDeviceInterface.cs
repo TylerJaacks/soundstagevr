@@ -130,13 +130,13 @@ public class midiOutDeviceInterface : deviceInterface {
 
     List<int> jacks = new List<int>();
     for (int i = 0; i < CClist.Count; i++) {
-      jacks.Add(CClist[i].input.transform.GetInstanceID());
+      jacks.Add(CClist[i].input.transform.GetUID());
     }
     data.CCjacks = jacks.ToArray();
 
     jacks.Clear();
     for (int i = 0; i < Notelist.Count; i++) {
-      jacks.Add(Notelist[i].input.transform.GetInstanceID());
+      jacks.Add(Notelist[i].input.transform.GetUID());
     }
     data.NOTEjacks = jacks.ToArray();
 

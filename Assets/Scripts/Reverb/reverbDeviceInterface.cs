@@ -43,8 +43,8 @@ public class reverbDeviceInterface : deviceInterface {
 
     data.dialState = level.percent;
     data.reverbPercent = reverbControl.percent;
-    data.jackInID = input.transform.GetInstanceID();
-    data.jackOutID = output.transform.GetInstanceID();
+    data.jackInID = input.transform.GetUID();
+    data.jackOutID = output.transform.GetUID();
 
     return data;
   }

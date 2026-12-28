@@ -90,7 +90,7 @@ public class mixerDeviceInterface : deviceInterface {
   public override InstrumentData GetData() {
     MixerData data = new MixerData();
     data.deviceType = menuItem.deviceType.Mixer;
-    data.jackOutID = output.GetInstanceID();
+    data.jackOutID = output.GetUID();
 
     GetTransformData(data);
 
@@ -99,8 +99,8 @@ public class mixerDeviceInterface : deviceInterface {
 
     for (int i = 0; i < count; i++) {
       data.sliders[i] = signal.incoming[i].GetComponent<fader>().fadeSlider.percent;
-      data.jackInID[2 * i] = signal.incoming[i].GetComponent<fader>().inputA.transform.GetInstanceID();
-      data.jackInID[2 * i + 1] = signal.incoming[i].GetComponent<fader>().inputB.transform.GetInstanceID();
+      data.jackInID[2 * i] = signal.incoming[i].GetComponent<fader>().inputA.transform.GetUID();
+      data.jackInID[2 * i + 1] = signal.incoming[i].GetComponent<fader>().inputB.transform.GetUID();
     }
 
     data.height = lengthSlider.localPosition.x;

@@ -29,13 +29,22 @@ public class MIDImaster : MonoBehaviour {
     instance = this;
   }
 
+  // The MIDI plugin talks to the Windows multimedia API (winmm). On other platforms,
+  // such as Android / Steam Frame, report no devices so the rest of the app carries on.
+  public static bool Supported {
+    get { return Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.WindowsEditor; }
+  }
+
+  static int InputCount { get { return Supported ? InputDevice.InstalledDevices.Count : 0; } }
+  static int OutputCount { get { return Supported ? OutputDevice.InstalledDevices.Count : 0; } }
+
   public int GetIDbyName(bool input, string n) {
     if (input) {
-      for (int i = 0; i < InputDevice.InstalledDevices.Count; i++) {
+      for (int i = 0; i < InputCount; i++) {
         if (InputDevice.InstalledDevices[i].Name == n) return i;
       }
     } else {
-      for (int i = 0; i < OutputDevice.InstalledDevices.Count; i++) {
+      for (int i = 0; i < OutputCount; i++) {
         if (OutputDevice.InstalledDevices[i].Name == n) return i;
       }
     }
@@ -46,12 +55,12 @@ public class MIDImaster : MonoBehaviour {
   public void RefreshDevices(bool input) {
     if (input) {
       inputDevices.Clear();
-      for (int i = 0; i < InputDevice.InstalledDevices.Count; i++) {
+      for (int i = 0; i < InputCount; i++) {
         inputDevices.Add(new MIDIdevice(InputDevice.InstalledDevices[i], true));
       }
     } else {
       outputDevices.Clear();
-      for (int i = 0; i < OutputDevice.InstalledDevices.Count; i++) {
+      for (int i = 0; i < OutputCount; i++) {
         outputDevices.Add(new MIDIdevice(OutputDevice.InstalledDevices[i], false));
       }
     }
@@ -115,6 +124,7 @@ public class MIDImaster : MonoBehaviour {
   }
 
   public MIDIdevice Connect(midiComponentInterface _interface, int ID, bool input) {
+    if (ID < 0 || ID >= (input ? InputCount : OutputCount)) return null;
     DeviceBase d;
 
     if (input) d = InputDevice.InstalledDevices[ID];

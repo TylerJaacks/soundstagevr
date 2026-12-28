@@ -77,8 +77,8 @@ public class adsrDeviceInterface : deviceInterface {
       data.ADSRdata[i] = _adsrInterface.xyHandles[i].percent;
     }
 
-    data.jackOutID = output.transform.GetInstanceID();
-    data.jackInID = input.transform.GetInstanceID();
+    data.jackOutID = output.transform.GetUID();
+    data.jackInID = input.transform.GetUID();
 
     return data;
   }

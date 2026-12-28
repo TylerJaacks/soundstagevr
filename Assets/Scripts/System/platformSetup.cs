@@ -35,7 +35,9 @@ public class platformSetup : MonoBehaviour {
       manips[0].transform.parent.localPosition = Vector3.zero;
       manips[1].transform.parent.localPosition = Vector3.zero;
 
-      if (SteamVR.instance.hmd_TrackingSystemName == "oculus") oculusSwitch();
+      // OpenXR targets (Steam Frame, Touch) are thumbstick controllers: use the layout the
+      // original game used for Oculus Touch rather than the Vive wand touchpad one.
+      oculusSwitch();
     }
   }
 

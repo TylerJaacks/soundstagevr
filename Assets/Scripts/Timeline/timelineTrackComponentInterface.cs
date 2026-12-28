@@ -67,9 +67,9 @@ public class timelineTrackComponentInterface : componentInterface {
     string f = "";
     GetComponentInChildren<samplerLoad>().getTapeInfo(out l, out f);
     return new trackComponent(
-        jackIn.transform.GetInstanceID(),
-        sampleOut.transform.GetInstanceID(),
-        pulseOut.transform.GetInstanceID(),
+        jackIn.transform.GetUID(),
+        sampleOut.transform.GetUID(),
+        pulseOut.transform.GetUID(),
         l, f);
   }
 

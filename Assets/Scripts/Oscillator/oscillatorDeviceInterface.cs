@@ -96,9 +96,9 @@ public class oscillatorDeviceInterface : deviceInterface {
     data.freq = freqPercent;
     data.wave = wavePercent;
 
-    data.jackOutID = signalOutput.transform.GetInstanceID();
-    data.jackInAmpID = ampInput.transform.GetInstanceID();
-    data.jackInFreqID = freqInput.transform.GetInstanceID();
+    data.jackOutID = signalOutput.transform.GetUID();
+    data.jackInAmpID = ampInput.transform.GetUID();
+    data.jackInFreqID = freqInput.transform.GetUID();
 
     return data;
   }

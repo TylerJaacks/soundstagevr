@@ -52,10 +52,10 @@ public class sampleManager : MonoBehaviour {
     if (f == "") return "";
 
     if (f.Substring(0, 3) == "APP") {
-      f = f.Remove(0, 3);
-      f = f.Insert(0, Directory.GetParent(Application.dataPath).FullName + Path.DirectorySeparatorChar + "samples");
+      f = appPaths.NormalizeSeparators(f.Remove(0, 3));
+      f = f.Insert(0, appPaths.BundledSamples);
     } else if (f.Substring(0, 3) == "DOC") {
-      f = f.Remove(0, 3);
+      f = appPaths.NormalizeSeparators(f.Remove(0, 3));
       f = f.Insert(0, masterControl.instance.SaveDir + Path.DirectorySeparatorChar + "Samples");
     }
 
@@ -117,7 +117,7 @@ public class sampleManager : MonoBehaviour {
     if (Directory.Exists(dir)) {
       string[] subdirs = Directory.GetDirectories(dir);
       for (int i = 0; i < subdirs.Length; i++) {
-        string s = subdirs[i].Replace(dir + "\\", "");
+        string s = Path.GetFileName(subdirs[i]);
         sampleDictionary[s] = new Dictionary<string, string>();
 
         for (int i2 = 0; i2 < 3; i2++) {
@@ -139,7 +139,7 @@ public class sampleManager : MonoBehaviour {
     instance = this;
     sampleDictionary = new Dictionary<string, Dictionary<string, string>>();
 
-    string dir = Directory.GetParent(Application.dataPath).FullName + Path.DirectorySeparatorChar + "samples";
+    string dir = appPaths.BundledSamples;
     loadSampleDictionary(dir, "APP");
 
 

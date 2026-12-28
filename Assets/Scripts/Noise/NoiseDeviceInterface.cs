@@ -78,7 +78,7 @@ public class NoiseDeviceInterface : deviceInterface {
     GetTransformData(data);
 
     data.dialState = speedDial.percent;
-    data.jackOutID = output.transform.GetInstanceID();
+    data.jackOutID = output.transform.GetUID();
 
     return data;
   }

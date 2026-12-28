@@ -1,0 +1,5 @@
+<!-- Saved scenes are read and written with XmlSerializer, which finds the instrument data
+     classes and their constructors by reflection. Keep them from being stripped in IL2CPP builds. -->
+<linker>
+  <assembly fullname="Assembly-CSharp" preserve="all" />
+</linker>

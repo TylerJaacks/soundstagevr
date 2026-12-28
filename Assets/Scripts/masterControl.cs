@@ -81,7 +81,7 @@ public class masterControl : MonoBehaviour {
       muteEnvToggle.isOn = true;
     }
 
-    SaveDir = System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyDocuments) + Path.DirectorySeparatorChar + "SoundStage";
+    SaveDir = appPaths.DefaultSaveDir;
     ReadFileLocConfig();
     Directory.CreateDirectory(SaveDir + Path.DirectorySeparatorChar + "Saves");
     Directory.CreateDirectory(SaveDir + Path.DirectorySeparatorChar + "Samples");
@@ -100,6 +100,9 @@ public class masterControl : MonoBehaviour {
 
 
   void ReadFileLocConfig() {
+#if UNITY_ANDROID && !UNITY_EDITOR
+    return; // Application.dataPath is the APK on Android; user data always lives in app storage
+#else
     if(File.Exists(Application.dataPath + Path.DirectorySeparatorChar + "fileloc.cfg")) {
       string _txt = File.ReadAllText(Application.dataPath + Path.DirectorySeparatorChar + "fileloc.cfg");
       if (_txt != @"x:/put/custom/dir/here" && _txt != "") {
@@ -107,6 +110,7 @@ public class masterControl : MonoBehaviour {
         if (Directory.Exists(_txt)) SaveDir = _txt;
       }
     } 
+#endif
   }
 
   public void toggleHandles(bool on) {
@@ -228,10 +232,12 @@ public class masterControl : MonoBehaviour {
   }
 
   public void openRecordings() {
+    if (Application.platform != RuntimePlatform.WindowsPlayer && Application.platform != RuntimePlatform.WindowsEditor) return;
     System.Diagnostics.Process.Start("explorer.exe", "/root," + SaveDir + Path.DirectorySeparatorChar + "Samples" + Path.DirectorySeparatorChar + "Recordings" + Path.DirectorySeparatorChar);
   }
 
   public void openSavedScenes() {
+    if (Application.platform != RuntimePlatform.WindowsPlayer && Application.platform != RuntimePlatform.WindowsEditor) return;
     System.Diagnostics.Process.Start("explorer.exe", "/root," + SaveDir + Path.DirectorySeparatorChar + "Saves" + Path.DirectorySeparatorChar);
   }
 
